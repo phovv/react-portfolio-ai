@@ -13,6 +13,7 @@ import {_fileUtils} from "./utils/_file-utils.js"
 import {_jsonUtils} from "./utils/_json-utils.js"
 import {_loggingUtils} from "./utils/_logging-utils.js"
 import {_numberUtils} from "./utils/_number-utils.js"
+import {_searchUtils} from "./utils/_search-utils.js"
 import {_storageUtils} from "./utils/_storage-utils.js"
 import {_stringUtils} from "./utils/_string-utils.js"
 import {_urlUtils} from "./utils/_url-utils.js"
@@ -29,6 +30,7 @@ export const useUtils = () => {
     const json = _jsonUtils
     const log = _loggingUtils
     const number = _numberUtils
+    const search = _searchUtils
     const storage = _storageUtils
     const string = _stringUtils
     const url = _urlUtils
@@ -45,6 +47,7 @@ export const useUtils = () => {
         json,
         log,
         number,
+        search,
         storage,
         string,
         url,

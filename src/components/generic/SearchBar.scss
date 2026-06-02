@@ -1,0 +1,55 @@
+@import "/src/styles/extend.scss";
+
+div.search-bar {
+    position: relative;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 900px;
+}
+
+i.search-bar-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--theme-texts-light-2);
+    pointer-events: none;
+}
+
+input.search-bar-input {
+    width: 100%;
+    padding: 10px 44px;
+    border-radius: $standard-border-radius;
+    border: 2px solid var(--theme-card-background);
+    background-color: var(--theme-boards-background);
+    color: var(--theme-texts-light-1);
+    outline: none;
+
+    &::placeholder {
+        color: var(--theme-texts-light-2);
+    }
+
+    &:focus {
+        border-color: var(--theme-primary);
+    }
+
+    @include media-breakpoint-down(md) {
+        border-width: 1px;
+    }
+}
+
+button.search-bar-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--theme-texts-light-1);
+    padding: 4px 10px;
+    cursor: pointer;
+
+    &:hover, &:focus {
+        color: var(--theme-primary);
+    }
+}

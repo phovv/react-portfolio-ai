@@ -93,3 +93,43 @@ div.article-portfolio-item-body {
 div.article-portfolio-item-footer {
     margin-top: 10px;
 }
+
+/** ---------------- SEARCH ------------------- */
+div.article-portfolio-search {
+    margin-bottom: 32px;
+
+    @include media-breakpoint-down(lg) {
+        margin-bottom: 28px;
+    }
+}
+
+div.article-portfolio-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    background-color: var(--theme-boards-background);
+    border-radius: $standard-border-radius;
+    padding: 40px 25px;
+
+    i.article-portfolio-empty-state-icon {
+        font-size: 2rem;
+        color: var(--theme-texts-light-2);
+        margin-bottom: 12px;
+    }
+
+    p.article-portfolio-empty-state-message {
+        color: var(--theme-texts-light-1);
+        margin-bottom: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    button.article-portfolio-empty-state-reset {
+        background-color: var(--theme-primary);
+        color: var(--theme-texts-inv);
+        border-radius: $standard-border-radius;
+        outline: none !important;
+        box-shadow: none !important;
+    }
+}
