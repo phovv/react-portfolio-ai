@@ -8,6 +8,9 @@ import AvatarView from "/src/components/generic/AvatarView.jsx"
 import {Tag, Tags} from "/src/components/generic/Tags.jsx"
 import ArticleItemPreviewMenu from "/src/components/articles/partials/ArticleItemPreviewMenu.jsx"
 import {useLanguage} from "/src/providers/LanguageProvider.jsx"
+import SearchBar from "/src/components/generic/SearchBar.jsx"
+import {useDebouncedValue} from "/src/hooks/useDebouncedValue.js"
+import {useUtils} from "/src/hooks/utils.js"
 
 /**
  * @param {ArticleDataWrapper} dataWrapper
@@ -16,7 +19,11 @@ import {useLanguage} from "/src/providers/LanguageProvider.jsx"
  * @constructor
  */
 function ArticlePortfolio({ dataWrapper, id }) {
+    const language = useLanguage()
+
     const [selectedItemCategoryId, setSelectedItemCategoryId] = useState(null)
+    const [searchQuery, setSearchQuery] = useState("")
+    const debouncedSearchQuery = useDebouncedValue(searchQuery, 300)
 
     return (
         <Article id={dataWrapper.uniqueId}
@@ -25,8 +32,18 @@ function ArticlePortfolio({ dataWrapper, id }) {
                  className={`article-portfolio`}
                  selectedItemCategoryId={selectedItemCategoryId}
                  setSelectedItemCategoryId={setSelectedItemCategoryId}>
+            <SearchBar value={searchQuery}
+                       onChange={setSearchQuery}
+                       id={`${dataWrapper.uniqueId}-search`}
+                       placeholder={language.getString("search_placeholder")}
+                       ariaLabel={language.getString("search_placeholder")}
+                       clearLabel={language.getString("search_clear")}
+                       className={`article-portfolio-search`}/>
+
             <ArticlePortfolioItems dataWrapper={dataWrapper}
-                                   selectedItemCategoryId={selectedItemCategoryId}/>
+                                   selectedItemCategoryId={selectedItemCategoryId}
+                                   searchQuery={debouncedSearchQuery}
+                                   onClearSearch={() => setSearchQuery("")}/>
         </Article>
     )
 }
@@ -34,48 +51,94 @@ function ArticlePortfolio({ dataWrapper, id }) {
 /**
  * @param {ArticleDataWrapper} dataWrapper
  * @param {String} selectedItemCategoryId
+ * @param {String} searchQuery - debounced search query
+ * @param {Function} onClearSearch
  * @return {JSX.Element}
  * @constructor
  */
-function ArticlePortfolioItems({ dataWrapper, selectedItemCategoryId }) {
+function ArticlePortfolioItems({ dataWrapper, selectedItemCategoryId, searchQuery, onClearSearch }) {
     const constants = useConstants()
     const language = useLanguage()
     const viewport = useViewport()
+    const utils = useUtils()
 
-    const filteredItems = dataWrapper.getOrderedItemsFilteredBy(selectedItemCategoryId)
+    const categoryItems = dataWrapper.getOrderedItemsFilteredBy(selectedItemCategoryId)
+    const filteredItems = utils.search.searchItems(categoryItems, searchQuery)
     const customBreakpoint = viewport.getCustomBreakpoint(constants.SWIPER_BREAKPOINTS_FOR_THREE_SLIDES)
 
     const itemsPerRow = customBreakpoint?.slidesPerView || 1
     const itemsPerRowClass = `article-portfolio-items-${itemsPerRow}-per-row`
 
     const refreshFlag = dataWrapper.categories?.length ?
-        selectedItemCategoryId + "-" + language.getSelectedLanguage()?.id :
-        language.getSelectedLanguage()?.id
+        selectedItemCategoryId + "-" + language.getSelectedLanguage()?.id + "-" + searchQuery :
+        language.getSelectedLanguage()?.id + "-" + searchQuery
 
-    if(dataWrapper.categories?.length) {
-        return (
-            <Transitionable id={dataWrapper.uniqueId}
-                            refreshFlag={refreshFlag}
-                            delayBetweenItems={100}
-                            animation={Transitionable.Animations.POP}
-                            className={`article-portfolio-items ${itemsPerRowClass}`}>
-                {filteredItems.map((itemWrapper, key) => (
-                    <ArticlePortfolioItem itemWrapper={itemWrapper}
-                                          key={key}/>
-                ))}
-            </Transitionable>
-        )
-    }
-    else {
-        return (
-            <div className={`article-portfolio-items ${itemsPerRowClass} mb-3 mb-lg-2`}>
-                {filteredItems.map((itemWrapper, key) => (
-                    <ArticlePortfolioItem itemWrapper={itemWrapper}
-                                          key={key}/>
-                ))}
-            </div>
-        )
-    }
+    const isSearching = Boolean(searchQuery)
+    const announcement = language.getString("search_results_announcement")
+        .replace("{x}", filteredItems.length.toString())
+
+    return (
+        <>
+            {isSearching && (
+                <div className={`visually-hidden`} role={`status`} aria-live={`polite`}>
+                    {announcement}
+                </div>
+            )}
+
+            {isSearching && filteredItems.length === 0 ? (
+                <ArticlePortfolioEmptyState searchQuery={searchQuery}
+                                            onClearSearch={onClearSearch}/>
+            ) : dataWrapper.categories?.length ? (
+                <Transitionable id={dataWrapper.uniqueId}
+                                refreshFlag={refreshFlag}
+                                delayBetweenItems={100}
+                                animation={Transitionable.Animations.POP}
+                                className={`article-portfolio-items ${itemsPerRowClass}`}>
+                    {filteredItems.map((itemWrapper, key) => (
+                        <ArticlePortfolioItem itemWrapper={itemWrapper}
+                                              key={key}/>
+                    ))}
+                </Transitionable>
+            ) : (
+                <div className={`article-portfolio-items ${itemsPerRowClass} mb-3 mb-lg-2`}>
+                    {filteredItems.map((itemWrapper, key) => (
+                        <ArticlePortfolioItem itemWrapper={itemWrapper}
+                                              key={key}/>
+                    ))}
+                </div>
+            )}
+        </>
+    )
+}
+
+/**
+ * Friendly in-grid message shown when no projects match the search.
+ * @param {String} searchQuery
+ * @param {Function} onClearSearch
+ * @return {JSX.Element}
+ * @constructor
+ */
+function ArticlePortfolioEmptyState({ searchQuery, onClearSearch }) {
+    const language = useLanguage()
+
+    const message = language.getString("search_no_results")
+        .replace("{x}", searchQuery)
+
+    return (
+        <div className={`article-portfolio-empty-state`}>
+            <i className={`article-portfolio-empty-state-icon fa-solid fa-magnifying-glass`} aria-hidden={`true`}/>
+
+            <p className={`article-portfolio-empty-state-message text-3`}>
+                {message}
+            </p>
+
+            <button type={`button`}
+                    className={`article-portfolio-empty-state-reset btn text-2`}
+                    onClick={onClearSearch}>
+                {language.getString("search_clear")}
+            </button>
+        </div>
+    )
 }
 
 /**
