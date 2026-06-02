@@ -69,9 +69,11 @@ function ArticlePortfolioItems({ dataWrapper, selectedItemCategoryId, searchQuer
     const itemsPerRow = customBreakpoint?.slidesPerView || 1
     const itemsPerRowClass = `article-portfolio-items-${itemsPerRow}-per-row`
 
+    // "::" separator: Transitionable skips the pop animation when the part before
+    // "::" is unchanged — category switches animate, search refinements swap instantly.
     const refreshFlag = dataWrapper.categories?.length ?
-        selectedItemCategoryId + "-" + language.getSelectedLanguage()?.id + "-" + searchQuery :
-        language.getSelectedLanguage()?.id + "-" + searchQuery
+        selectedItemCategoryId + "::" + language.getSelectedLanguage()?.id + "-" + searchQuery :
+        "no-categories::" + language.getSelectedLanguage()?.id + "-" + searchQuery
 
     const isSearching = Boolean(searchQuery)
     const announcement = language.getString("search_results_announcement")
@@ -79,11 +81,10 @@ function ArticlePortfolioItems({ dataWrapper, selectedItemCategoryId, searchQuer
 
     return (
         <>
-            {isSearching && (
-                <div className={`visually-hidden`} role={`status`} aria-live={`polite`}>
-                    {announcement}
-                </div>
-            )}
+            {/* Always mounted so screen readers announce the first result change too */}
+            <div className={`visually-hidden`} role={`status`} aria-live={`polite`}>
+                {isSearching ? announcement : ""}
+            </div>
 
             {isSearching && filteredItems.length === 0 ? (
                 <ArticlePortfolioEmptyState searchQuery={searchQuery}
